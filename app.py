@@ -1,15 +1,15 @@
 import streamlit as st
-from PyPDF2 import PdfReader
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from pypdf import PdfReader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 import os
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 import google.generativeai as genai
-from langchain.chains import ConversationChain
-from langchain.memory import ConversationBufferMemory
+from langchain_classic.chains import ConversationChain, LLMChain
+from langchain_classic.memory import ConversationBufferMemory
 from langchain_community.vectorstores import FAISS
 from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain.chains.question_answering import load_qa_chain
-from langchain.prompts import PromptTemplate
+from langchain_classic.chains.combine_documents.stuff import StuffDocumentsChain
+from langchain_core.prompts import PromptTemplate
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -47,7 +47,7 @@ def get_conversational_chain():
     """
     model = ChatGoogleGenerativeAI(model="gemini-2.0-flash-exp", temperature=0.35)
     prompt = PromptTemplate(template=prompt_template, input_variables=["context", "question"])
-    chain = load_qa_chain(model, chain_type="stuff", prompt=prompt)
+    chain = StuffDocumentsChain(llm_chain=LLMChain(llm=model, prompt=prompt), document_variable_name="context")
     return chain
 
 def get_gemini_fallback_chain():
