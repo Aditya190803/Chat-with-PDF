@@ -41,7 +41,7 @@ streamlit app.py
 
 ## Features
 
-- PDF text extraction using PyPDF2.
+- PDF text extraction using pypdf.
 - Natural language processing using Langchain.
 - Conversational retrieval chain setup for question answering.
 - Asynchronous message handling using streamlit.
