@@ -3,7 +3,6 @@ from pypdf import PdfReader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 import os
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
-import google.generativeai as genai
 from langchain_classic.chains import ConversationChain, LLMChain
 from langchain_classic.memory import ConversationBufferMemory
 from langchain_community.vectorstores import FAISS
@@ -13,7 +12,6 @@ from langchain_core.prompts import PromptTemplate
 from dotenv import load_dotenv
 
 load_dotenv()
-genai.configure(api_key=os.getenv("GOOGLE_API_KEY"))
 
 @st.cache_data(show_spinner=False)
 def get_pdf_text(pdf_docs):
@@ -32,7 +30,7 @@ def get_text_chunks(text):
 
 @st.cache_resource(show_spinner=False)
 def get_vector_store(text_chunks):
-    embeddings = GoogleGenerativeAIEmbeddings(model="models/text-embedding-004")
+    embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-2")
     vector_store = FAISS.from_texts(text_chunks, embedding=embeddings)
     return vector_store
 
@@ -45,13 +43,13 @@ def get_conversational_chain():
 
     Answer:
     """
-    model = ChatGoogleGenerativeAI(model="gemini-2.0-flash-exp", temperature=0.35)
+    model = ChatGoogleGenerativeAI(model="gemini-3.8-flash", temperature=0.35)
     prompt = PromptTemplate(template=prompt_template, input_variables=["context", "question"])
     chain = StuffDocumentsChain(llm_chain=LLMChain(llm=model, prompt=prompt), document_variable_name="context")
     return chain
 
 def get_gemini_fallback_chain():
-    model = ChatGoogleGenerativeAI(model="gemini-2.0-flash-exp", temperature=0.4)
+    model = ChatGoogleGenerativeAI(model="gemini-3.8-flash", temperature=0.4)
     memory = ConversationBufferMemory()
     conversation = ConversationChain(
         llm=model,
@@ -60,7 +58,7 @@ def get_gemini_fallback_chain():
     return conversation
 
 def user_input(user_question):
-    embeddings = GoogleGenerativeAIEmbeddings(model="models/text-embedding-004")
+    embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-2")
     vector_store = st.session_state["vector_store"]
     docs = vector_store.similarity_search(user_question)
     chain = get_conversational_chain()

@@ -1,5 +1,8 @@
 # PDF Question Answering System
 
+> [!NOTE]
+> **This project is archived.** It got a final update in December 2026 and is no longer maintained. The code stays here, read-only, for reference.
+
 This project allows users to upload PDF files and ask questions about their content. The system extracts text from the PDF, processes it, and sets up a conversational retrieval chain to provide answers to user queries.
 
 ## Setup
