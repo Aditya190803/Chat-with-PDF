@@ -30,7 +30,7 @@ def get_text_chunks(text):
 
 @st.cache_resource(show_spinner=False)
 def get_vector_store(text_chunks):
-    embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-2")
+    embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
     vector_store = FAISS.from_texts(text_chunks, embedding=embeddings)
     return vector_store
 
@@ -58,7 +58,7 @@ def get_gemini_fallback_chain():
     return conversation
 
 def user_input(user_question):
-    embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-2")
+    embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
     vector_store = st.session_state["vector_store"]
     docs = vector_store.similarity_search(user_question)
     chain = get_conversational_chain()
